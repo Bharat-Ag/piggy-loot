@@ -8,24 +8,25 @@ const toPublicUser = (user) => ({
   id: user._id,
   name: user.name,
   email: user.email,
+  phone: user.phone,
 });
 
 /**
  * POST /api/auth/register.
  */
 const registerUser = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, phone, password } = req.body;
 
-  if (!name || !email || !password) {
-    throw new AppError("Name, email and password are all required", 400);
+  if (!name || !email || !phone || !password) {
+    throw new AppError("Name, email, phone and password are all required", 400);
   }
 
-  const existingUser = await User.findOne({ email });
+  const existingUser = await User.findOne({ $or: [{ email }, { phone }] });
   if (existingUser) {
-    throw new AppError("An account with that email already exists", 409);
+    throw new AppError("An account with that email or phone already exists", 409);
   }
 
-  const user = await User.create({ name, email, password });
+  const user = await User.create({ name, email, phone, password });
 
   res.status(201).json({
     success: true,

@@ -15,8 +15,12 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    // `sparse` even though it's required now - protects the unique index
+    // from colliding on any pre-existing users saved before this field
+    // existed (they'd otherwise all violate uniqueness on a shared `null`).
     phone: {
       type: String,
+      required: [true, "Phone number is required"],
       unique: true,
       sparse: true,
       trim: true,

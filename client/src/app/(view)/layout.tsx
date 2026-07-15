@@ -10,7 +10,7 @@ export default async function ViewLayout({ children }: { children: React.ReactNo
   return (
     <div className="flex min-h-svh flex-1 flex-col bg-muted/20">
       <header className="flex items-center justify-between border-b bg-background px-6 py-4">
-        <span className="font-semibold">Piggy Wallet</span>
+        <span className="font-semibold">Piggy Loot</span>
         <div className="flex items-center gap-4">
           <span className="text-sm text-muted-foreground">{session.user.email}</span>
           <LogoutButton />

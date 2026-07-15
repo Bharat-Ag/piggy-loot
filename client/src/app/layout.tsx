@@ -14,7 +14,7 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "Piggy Wallet",
+  title: "Piggy Loot",
   description: "A MERN wallet app built for learning purposes.",
 };
 

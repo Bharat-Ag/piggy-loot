@@ -18,6 +18,7 @@ const registerSchema = z
   .object({
     name: z.string().min(2, "Name must be at least 2 characters"),
     email: z.string().email("Enter a valid email address"),
+    phone: z.string().regex(/^[0-9]{10}$/, "Enter a valid 10-digit phone number"),
     password: z.string().min(6, "Password must be at least 6 characters"),
     confirmPassword: z.string(),
   })
@@ -77,6 +78,11 @@ export function RegisterForm() {
         <Label htmlFor="email">Email</Label>
         <Input id="email" type="email" placeholder="you@example.com" {...register("email")} />
         {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="phone">Phone number</Label>
+        <Input id="phone" type="tel" placeholder="9876543210" {...register("phone")} />
+        {errors.phone && <p className="text-sm text-destructive">{errors.phone.message}</p>}
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Password</Label>

@@ -8,7 +8,7 @@ export default function RegisterPage() {
     <Card>
       <CardHeader>
         <CardTitle>Create an account</CardTitle>
-        <CardDescription>Start tracking your money with Piggy Wallet.</CardDescription>
+        <CardDescription>Start tracking your money with Piggy Loot.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <RegisterForm />

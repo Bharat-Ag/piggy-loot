@@ -9,7 +9,7 @@ export default function LoginPage() {
     <Card>
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
-        <CardDescription>Welcome back to Piggy Wallet.</CardDescription>
+        <CardDescription>Welcome back to Piggy Loot.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Suspense>

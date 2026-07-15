@@ -7,6 +7,7 @@ const toPublicUser = (user) => ({
   id: user._id,
   name: user.name,
   email: user.email,
+  phone: user.phone,
 });
 
 /**
@@ -30,7 +31,7 @@ const getUser = asyncHandler(async (req, res) => {
  * JWT alone shouldn't be enough to lock the real account owner out.
  */
 const updateUser = asyncHandler(async (req, res) => {
-  const { name, email, password, currentPassword } = req.body;
+  const { name, email, phone, password, currentPassword } = req.body;
 
   // `req.user` (from `protect`) has no password hash on it (`select:
   // false`), so re-fetch with it - needed both to verify
@@ -39,6 +40,7 @@ const updateUser = asyncHandler(async (req, res) => {
 
   if (name) user.name = name;
   if (email) user.email = email;
+  if (phone) user.phone = phone;
 
   if (password) {
     if (!currentPassword) {
