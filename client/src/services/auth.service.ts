@@ -1,0 +1,33 @@
+import api from "./api";
+import type { AuthResponse, RegisterResponse } from "@/types/auth";
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface ResetPasswordInput {
+  email: string;
+  password: string;
+}
+
+export async function registerUser(input: RegisterInput): Promise<RegisterResponse> {
+  const { data } = await api.post<RegisterResponse>("/auth/register", input);
+  return data;
+}
+
+export async function loginUser(input: LoginInput): Promise<AuthResponse> {
+  const { data } = await api.post<AuthResponse>("/auth/login", input);
+  return data;
+}
+
+export async function resetPassword(input: ResetPasswordInput): Promise<AuthResponse> {
+  const { data } = await api.post<AuthResponse>("/auth/reset-password", input);
+  return data;
+}
