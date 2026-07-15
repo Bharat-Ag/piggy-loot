@@ -1,0 +1,65 @@
+import User from "../models/user.model.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import AppError from "../utils/AppError.js";
+
+/** Shape returned for the `user` field on every response - never the password hash. */
+const toPublicUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+});
+
+/**
+ * GET /api/users/me
+ * Returns the authenticated user's own profile. `req.user` is already
+ * attached by the `protect` middleware, so this is just a pass-through -
+ * no extra database round trip needed.
+ */
+const getUser = asyncHandler(async (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "User data fetched successfully",
+    user: toPublicUser(req.user),
+  });
+});
+
+/**
+ * PUT /api/users/me
+ * Updates the authenticated user's own name/email, and optionally their
+ * password. Changing the password requires `currentPassword` - a stolen
+ * JWT alone shouldn't be enough to lock the real account owner out.
+ */
+const updateUser = asyncHandler(async (req, res) => {
+  const { name, email, password, currentPassword } = req.body;
+
+  // `req.user` (from `protect`) has no password hash on it (`select:
+  // false`), so re-fetch with it - needed both to verify
+  // `currentPassword` and so the pre-save hook can re-hash a new one.
+  const user = await User.findById(req.user._id).select("+password");
+
+  if (name) user.name = name;
+  if (email) user.email = email;
+
+  if (password) {
+    if (!currentPassword) {
+      throw new AppError(
+        "Current password is required to set a new password",
+        400
+      );
+    }
+    if (!(await user.matchPassword(currentPassword))) {
+      throw new AppError("Current password is incorrect", 401);
+    }
+    user.password = password;
+  }
+
+  await user.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Profile updated successfully",
+    user: toPublicUser(user),
+  });
+});
+
+export { getUser, updateUser };
