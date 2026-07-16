@@ -8,6 +8,7 @@ export interface Jar {
   status: "ACTIVE" | "COMPLETED";
   isTargetMet: boolean;
   isOverdue: boolean;
+  createdAt: string,
 }
 
 export interface GlobalWallet {

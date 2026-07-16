@@ -52,7 +52,7 @@ export function JarDetailClient({ jarId }: { jarId: string }) {
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
-      <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/" className="mb-2 inline-block text-sm text-muted-foreground hover:text-foreground">
         ← Back to jars
       </Link>
       <Card>

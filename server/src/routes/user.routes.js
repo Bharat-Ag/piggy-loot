@@ -1,5 +1,5 @@
 import express from "express";
-import { getUser, updateUser } from "../controllers/user.controller.js";
+import { getUser, searchUserByPhone, updateUser } from "../controllers/user.controller.js";
 import { protect } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
@@ -8,6 +8,7 @@ const router = express.Router();
 // the whole router once instead of repeating `protect` on each route.
 router.use(protect);
 
+router.get("/search", searchUserByPhone);
 router.get("/me", getUser);
 router.put("/me", updateUser);
 

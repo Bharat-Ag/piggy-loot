@@ -13,6 +13,7 @@ const toPublicWallet = (wallet) => ({
   balance: wallet.balance,
   currency: wallet.currency,
   status: wallet.status,
+  createdAt: wallet.createdAt,
   isTargetMet: wallet.isTargetMet(),
   isOverdue: wallet.isOverdue(),
 });

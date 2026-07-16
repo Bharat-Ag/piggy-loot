@@ -64,4 +64,27 @@ const updateUser = asyncHandler(async (req, res) => {
   });
 });
 
-export { getUser, updateUser };
+/**
+ * GET /api/users/search?phone=9876543210
+ * Finds a person by their complete phone number. Only basic profile details
+ * are exposed; email and other account data remain private.
+ */
+const searchUserByPhone = asyncHandler(async (req, res) => {
+  const phone = String(req.query.phone ?? "").trim();
+
+  if (!/^\d{10}$/.test(phone)) {
+    throw new AppError("Enter a valid 10-digit phone number", 400);
+  }
+
+  const user = await User.findOne({ phone }).select("name phone");
+  if (!user) {
+    throw new AppError("No user found with that phone number", 404);
+  }
+
+  res.status(200).json({
+    success: true,
+    user: { id: user._id, name: user.name, phone: user.phone },
+  });
+});
+
+export { getUser, updateUser, searchUserByPhone };
