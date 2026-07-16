@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 // "/" needs an exact match - every path starts with "/", so `startsWith` would
 // treat the whole app as protected. Routes added later (e.g. "/wallet") can
 // use prefix matching as usual.
-const protectedRoutes = ["/"];
+const protectedRoutes = ["/", "/jars"];
 const authRoutes = ["/login", "/register"];
 
 function matchesRoute(pathname: string, route: string) {
@@ -31,5 +31,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/", "/login", "/register"],
+  matcher: ["/", "/jars/:path*", "/login", "/register"],
 };

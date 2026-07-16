@@ -63,4 +63,40 @@ walletSchema.methods.isOverdue = function isOverdue() {
   return !this.isTargetMet() && this.targetDate < new Date();
 };
 
+/**
+ * One per user - the main balance money lands in via Razorpay before being
+ * moved into individual goal jars above. No target/date, and never
+ * withdrawn-and-deleted the way a jar is - just a simple balance.
+ */
+const globalWalletSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      unique: true,
+    },
+    balance: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: [0, "Balance cannot go negative"],
+    },
+    currency: {
+      type: String,
+      required: true,
+      default: "INR",
+    },
+    // Same replay guard as a jar's `razorpayPaymentIds` - see the `type`
+    // check in the controller for why a jar's payment can't be replayed here.
+    razorpayPaymentIds: {
+      type: [String],
+      default: [],
+    },
+  },
+  { timestamps: true }
+);
+
+export const GlobalWallet = mongoose.model("GlobalWallet", globalWalletSchema);
+
 export default mongoose.model("Wallet", walletSchema);
