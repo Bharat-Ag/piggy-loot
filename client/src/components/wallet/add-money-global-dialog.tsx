@@ -66,7 +66,7 @@ export function AddMoneyGlobalDialog({
         <DialogHeader>
           <DialogTitle>Add money to your wallet</DialogTitle>
           <DialogDescription>
-            Pay with Razorpay test mode - no real money moves.
+            Pay with Razorpay test mode
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">

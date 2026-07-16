@@ -71,7 +71,7 @@ export function CreateJarDialog({ onCreated }: { onCreated: (jar: Jar) => void }
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <button className="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">
+          <button className="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">
             <span className="text-2xl">+</span>
             <span className="text-sm font-medium">New jar</span>
           </button>

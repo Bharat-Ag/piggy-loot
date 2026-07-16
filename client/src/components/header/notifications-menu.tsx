@@ -72,7 +72,7 @@ export function NotificationsMenu() {
           {notifications.length === 0 ? (
             <p className="py-3 text-sm text-muted-foreground">No upcoming jar deadlines.</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="space-y-2 max-h-60 overflow-auto">
               {notifications.map((notification) => (
                 <li key={notification.id}>
                   <Link
