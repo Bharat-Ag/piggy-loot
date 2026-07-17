@@ -48,9 +48,12 @@ export async function createJarOrder(id: string, amount: number): Promise<Razorp
 export async function verifyJarPayment(
   id: string,
   payload: RazorpayPaymentResult
-): Promise<Jar> {
-  const { data } = await api.post<{ wallet: Jar }>(`/wallet/${id}/verify-payment`, payload);
-  return data.wallet;
+): Promise<{ wallet: Jar; message: string }> {
+  const { data } = await api.post<{ wallet: Jar; message: string }>(
+    `/wallet/${id}/verify-payment`,
+    payload
+  );
+  return data;
 }
 
 export async function getGlobalWallet(): Promise<GlobalWallet> {
@@ -87,8 +90,8 @@ export async function cancelJar(
 export async function transferFromGlobal(
   jarId: string,
   amount: number
-): Promise<{ globalWallet: GlobalWallet; wallet: Jar }> {
-  const { data } = await api.post<{ globalWallet: GlobalWallet; wallet: Jar }>(
+): Promise<{ globalWallet: GlobalWallet; wallet: Jar; message: string }> {
+  const { data } = await api.post<{ globalWallet: GlobalWallet; wallet: Jar; message: string }>(
     `/wallet/${jarId}/transfer-from-global`,
     { amount }
   );

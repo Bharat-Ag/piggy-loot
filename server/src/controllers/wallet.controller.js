@@ -197,15 +197,51 @@ const verifyPayment = asyncHandler(async (req, res) => {
     throw new AppError("This payment does not belong to this wallet", 400);
   }
 
-  wallet.balance += order.amount / 100;
-  wallet.razorpayPaymentIds.push(razorpay_payment_id);
-  syncStatus(wallet);
-  await wallet.save();
+  const amountPaid = order.amount / 100;
+
+  // The payment already went through for `amountPaid` in full, so if it's
+  // more than this jar needs, the excess isn't lost - it lands in the
+  // global wallet instead of overshooting the jar's target.
+  const session = await mongoose.startSession();
+  let updatedWallet;
+  let excessCredited = 0;
+
+  try {
+    await session.withTransaction(async () => {
+      updatedWallet = await Wallet.findById(wallet._id).session(session);
+      if (!updatedWallet) {
+        throw new AppError("Wallet not found", 404);
+      }
+      if (updatedWallet.razorpayPaymentIds.includes(razorpay_payment_id)) {
+        throw new AppError("This payment has already been credited", 409);
+      }
+
+      const remainingToTarget = Math.max(0, updatedWallet.targetAmount - updatedWallet.balance);
+      const creditToJar = Math.min(amountPaid, remainingToTarget);
+      excessCredited = amountPaid - creditToJar;
+
+      updatedWallet.balance += creditToJar;
+      updatedWallet.razorpayPaymentIds.push(razorpay_payment_id);
+      syncStatus(updatedWallet);
+      await updatedWallet.save({ session });
+
+      if (excessCredited > 0) {
+        const globalWallet = await getOrCreateGlobalWallet(req.user._id, session);
+        globalWallet.balance += excessCredited;
+        await globalWallet.save({ session });
+      }
+    });
+  } finally {
+    await session.endSession();
+  }
 
   res.status(200).json({
     success: true,
-    message: "Payment verified and wallet credited successfully",
-    wallet: toPublicWallet(wallet),
+    message:
+      excessCredited > 0
+        ? `Payment verified. ₹${excessCredited} over the target was credited to your wallet instead.`
+        : "Payment verified and wallet credited successfully",
+    wallet: toPublicWallet(updatedWallet),
   });
 });
 
@@ -383,24 +419,33 @@ const transferToJar = asyncHandler(async (req, res) => {
   const session = await mongoose.startSession();
   let globalWallet;
   let jar;
+  let transferredAmount = 0;
 
   try {
     await session.withTransaction(async () => {
-      globalWallet = await GlobalWallet.findOne({ user: req.user._id }).session(session);
-      if (!globalWallet) {
-        throw new AppError("Global wallet not found", 404);
-      }
-      if (globalWallet.balance < amount) {
-        throw new AppError("Insufficient balance in global wallet", 400);
-      }
-
       jar = await Wallet.findOne({ _id: req.params.id, user: req.user._id }).session(session);
       if (!jar) {
         throw new AppError("Wallet not found", 404);
       }
 
-      globalWallet.balance -= amount;
-      jar.balance += amount;
+      // Cap at what the jar actually still needs - don't pull more out of
+      // the global wallet than the target requires.
+      const remainingToTarget = Math.max(0, jar.targetAmount - jar.balance);
+      if (remainingToTarget <= 0) {
+        throw new AppError("This jar has already reached its target amount", 400);
+      }
+      transferredAmount = Math.min(amount, remainingToTarget);
+
+      globalWallet = await GlobalWallet.findOne({ user: req.user._id }).session(session);
+      if (!globalWallet) {
+        throw new AppError("Global wallet not found", 404);
+      }
+      if (globalWallet.balance < transferredAmount) {
+        throw new AppError("Insufficient balance in global wallet", 400);
+      }
+
+      globalWallet.balance -= transferredAmount;
+      jar.balance += transferredAmount;
       syncStatus(jar);
 
       await globalWallet.save({ session });
@@ -412,7 +457,10 @@ const transferToJar = asyncHandler(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: "Transfer successful",
+    message:
+      transferredAmount < amount
+        ? `Only ₹${transferredAmount} was needed to reach the target - that's what was transferred.`
+        : "Transfer successful",
     globalWallet: toPublicGlobalWallet(globalWallet),
     wallet: toPublicWallet(jar),
   });

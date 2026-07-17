@@ -5,10 +5,13 @@ import { Target, TrendingUp } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getJars } from "@/services/wallet.service";
+import { useHideAmounts } from "@/hooks/use-hide-amounts";
+import { formatAmount } from "@/lib/format";
 import type { Jar } from "@/types/wallet";
 
 export function JarsOverviewCard() {
   const [jars, setJars] = useState<Jar[]>([]);
+  const { hideAmounts } = useHideAmounts();
 
   useEffect(() => {
     getJars()
@@ -31,7 +34,7 @@ export function JarsOverviewCard() {
             <Target className="size-4" />
             Saved across jars
           </div>
-          <span className="font-medium tabular-nums">₹{totalSaved.toLocaleString("en-IN")}</span>
+          <span className="font-medium tabular-nums">{formatAmount(totalSaved, hideAmounts)}</span>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

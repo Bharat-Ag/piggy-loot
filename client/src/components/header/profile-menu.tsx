@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { User, Settings, LogOut } from "lucide-react";
+import { User, LogOut } from "lucide-react";
 
 function initials(name?: string | null) {
   if (!name) return "?";
@@ -42,20 +42,12 @@ export function ProfileMenu({
           </div>
           <div className="p-1">
             <Link
-              href="/profile"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
-            >
-              <User className="size-4" />
-              Profile
-            </Link>
-            <Link
               href="/settings"
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
             >
-              <Settings className="size-4" />
-              Settings
+              <User className="size-4" />
+              Profile & settings
             </Link>
             <button
               onClick={() => signOut({ callbackUrl: "/login" })}

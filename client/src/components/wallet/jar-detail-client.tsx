@@ -13,6 +13,8 @@ import { WithdrawJarDialog } from "./withdraw-jar-dialog";
 import { CancelJarDialog } from "./cancel-jar-dialog";
 import { getJar, getGlobalWallet } from "@/services/wallet.service";
 import { getApiErrorMessage } from "@/services/api";
+import { useHideAmounts } from "@/hooks/use-hide-amounts";
+import { formatAmount } from "@/lib/format";
 import type { Jar, GlobalWallet } from "@/types/wallet";
 
 function StatusBadge({ jar }: { jar: Jar }) {
@@ -29,6 +31,7 @@ export function JarDetailClient({ jarId }: { jarId: string }) {
   const [jar, setJar] = useState<Jar | null>(null);
   const [globalWallet, setGlobalWallet] = useState<GlobalWallet | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { hideAmounts } = useHideAmounts();
 
   useEffect(() => {
     Promise.all([getJar(jarId), getGlobalWallet()])
@@ -69,10 +72,10 @@ export function JarDetailClient({ jarId }: { jarId: string }) {
           <Progress value={progress} />
           <div className="flex items-baseline justify-between">
             <span className="text-2xl font-semibold tabular-nums">
-              ₹{jar.balance.toLocaleString("en-IN")}
+              {formatAmount(jar.balance, hideAmounts)}
             </span>
             <span className="text-sm text-muted-foreground">
-              of ₹{jar.targetAmount.toLocaleString("en-IN")}
+              of {formatAmount(jar.targetAmount, hideAmounts)}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">

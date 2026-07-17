@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { useHideAmounts } from "@/hooks/use-hide-amounts";
+import { formatAmount } from "@/lib/format";
 import type { Jar } from "@/types/wallet";
 
 function daysUntilTarget(targetDate: string) {
@@ -68,6 +72,7 @@ function StatusBadge({ jar }: { jar: Jar }) {
 }
 
 export function JarCard({ jar }: { jar: Jar }) {
+  const { hideAmounts } = useHideAmounts();
   const progress = Math.min(100, Math.round((jar.balance / jar.targetAmount) * 100));
 
   return (
@@ -83,9 +88,11 @@ export function JarCard({ jar }: { jar: Jar }) {
         <CardContent className="space-y-3">
           <Progress value={progress} />
           <div className="flex items-baseline justify-between text-sm">
-            <span className="font-medium tabular-nums">₹{jar.balance.toLocaleString("en-IN")}</span>
+            <span className="font-medium tabular-nums">
+              {formatAmount(jar.balance, hideAmounts)}
+            </span>
             <span className="text-muted-foreground">
-              of ₹{jar.targetAmount.toLocaleString("en-IN")}
+              of {formatAmount(jar.targetAmount, hideAmounts)}
             </span>
           </div>
           <div className="grid grid-cols-2">

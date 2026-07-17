@@ -7,11 +7,14 @@ import { PiggyBank } from "lucide-react";
 import { AddMoneyGlobalDialog } from "./add-money-global-dialog";
 import { getGlobalWallet } from "@/services/wallet.service";
 import { getApiErrorMessage } from "@/services/api";
+import { useHideAmounts } from "@/hooks/use-hide-amounts";
+import { formatAmount } from "@/lib/format";
 import type { GlobalWallet } from "@/types/wallet";
 
 export function GlobalWalletCard() {
   const [wallet, setWallet] = useState<GlobalWallet | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { hideAmounts } = useHideAmounts();
 
   useEffect(() => {
     getGlobalWallet()
@@ -27,7 +30,7 @@ export function GlobalWalletCard() {
         <div>
           <p className="text-sm text-white/80">Total wallet balance</p>
           <p className="text-3xl font-semibold tabular-nums">
-            {isLoading ? "..." : `₹${wallet?.balance.toLocaleString("en-IN")}`}
+            {isLoading ? "..." : formatAmount(wallet?.balance ?? 0, hideAmounts)}
           </p>
         </div>
         {wallet && <AddMoneyGlobalDialog onCredited={setWallet} />}

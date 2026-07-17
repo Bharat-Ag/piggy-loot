@@ -59,10 +59,13 @@ export function AddMoneyJarDialog({
     setIsSubmitting(true);
     try {
       if (source === "global") {
+        // The backend caps the transfer at whatever the jar still needs to
+        // reach its target - it may move less than `parsedAmount` if this
+        // jar was already close, so the message it returns is authoritative.
         const result = await transferFromGlobal(jar.id, parsedAmount);
         onGlobalWalletUpdated(result.globalWallet);
         onJarUpdated(result.wallet);
-        toast.success(`Moved ₹${parsedAmount.toLocaleString("en-IN")} into "${jar.name}"`);
+        toast.success(result.message);
       } else {
         const order = await createJarOrder(jar.id, parsedAmount);
         const payment = await openRazorpayCheckout({
@@ -74,9 +77,12 @@ export function AddMoneyJarDialog({
             email: session?.user?.email ?? undefined,
           },
         });
-        const updatedJar = await verifyJarPayment(jar.id, payment);
-        onJarUpdated(updatedJar);
-        toast.success(`Added ₹${parsedAmount.toLocaleString("en-IN")} to "${jar.name}"`);
+        // Same idea: if the payment overshoots the target, the excess is
+        // credited to the global wallet instead, so trust the backend's
+        // message rather than assuming the full amount landed in the jar.
+        const result = await verifyJarPayment(jar.id, payment);
+        onJarUpdated(result.wallet);
+        toast.success(result.message);
       }
       setOpen(false);
       setAmount("");
