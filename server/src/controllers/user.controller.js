@@ -1,6 +1,7 @@
 import User from "../models/user.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import AppError from "../utils/AppError.js";
+import generateToken from "../utils/generateToken.js";
 
 /** Shape returned for the `user` field on every response - never the password hash. */
 const toPublicUser = (user) => ({
@@ -57,10 +58,17 @@ const updateUser = asyncHandler(async (req, res) => {
 
   await user.save();
 
+  // Changing the password bumps `passwordChangedAt` (see the model's
+  // pre-save hook), which invalidates every token issued before now -
+  // including the one this very request came in on. Without reissuing one
+  // here, the user would be logged out by their own password change.
+  const token = password ? generateToken(user._id) : undefined;
+
   res.status(200).json({
     success: true,
     message: "Profile updated successfully",
     user: toPublicUser(user),
+    ...(token && { token }),
   });
 });
 

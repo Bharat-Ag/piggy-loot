@@ -2,6 +2,7 @@ import User from "../models/user.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import AppError from "../utils/AppError.js";
 import generateToken from "../utils/generateToken.js";
+import { subscribeToUser, publishToUser } from "../utils/sseHub.js";
 
 /** Shape returned for the `user` field on every auth response - never the password hash. */
 const toPublicUser = (user) => ({
@@ -90,8 +91,65 @@ const resetPassword = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * GET /api/auth/events
+ * Server-Sent Events stream for the authenticated user - a real-time push
+ * channel for account-level events. Currently only carries "force-logout"
+ * (see `logoutOtherDevices` below), but is generic enough for more later.
+ */
+const streamAuthEvents = asyncHandler(async (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  const send = (event, data) => {
+    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  };
+
+  send("connected", { message: "Listening for account events" });
+
+  const unsubscribe = subscribeToUser(req.user._id.toString(), ({ type, data }) => {
+    send(type, data);
+  });
+
+  // Without periodic writes, proxies/load balancers (and some browsers)
+  // will silently close an idle connection long before the client notices.
+  const heartbeat = setInterval(() => res.write(": heartbeat\n\n"), 25000);
+
+  req.on("close", () => {
+    clearInterval(heartbeat);
+    unsubscribe();
+    res.end();
+  });
+});
+
+/**
+ * POST /api/auth/logout-other-devices
+ * Pushes a "force-logout" event to this user's other open SSE connections -
+ * the proactive half of the two-option prompt shown after a password change
+ * (see `ChangePasswordDialog` on the frontend). Devices that are offline or
+ * didn't have this stream open are still caught by `protect`'s
+ * `passwordChangedAt` check the next time they make any request - that
+ * check is the real security boundary; this endpoint is just the real-time
+ * nudge on top of it.
+ */
+const logoutOtherDevices = asyncHandler(async (req, res) => {
+  publishToUser(req.user._id.toString(), {
+    type: "force-logout",
+    data: { reason: "password-changed" },
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Other devices will be signed out",
+  });
+});
+
 export {
   registerUser,
   loginUser,
   resetPassword,
+  streamAuthEvents,
+  logoutOtherDevices,
 };

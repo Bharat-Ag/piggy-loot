@@ -28,9 +28,23 @@ const protect = asyncHandler(async (req, res, next) => {
     throw new AppError("Not authorized, token is invalid or expired", 401);
   }
 
-  const user = await User.findById(decoded.id);
+  // `passwordChangedAt` is `select: false` (like `password`) - opt it back
+  // in here since every request needs to check it.
+  const user = await User.findById(decoded.id).select("+passwordChangedAt");
   if (!user) {
     throw new AppError("Not authorized, user no longer exists", 401);
+  }
+
+  // JWTs are stateless and can't be revoked individually - this is the
+  // actual mechanism behind "logout from other devices". `decoded.iat` is
+  // seconds since epoch (the JWT standard unit); `passwordChangedAt` is a
+  // JS Date, hence the *1000. Any token issued before the last password
+  // change is rejected, even though it hasn't expired yet.
+  if (user.passwordChangedAt && decoded.iat * 1000 < user.passwordChangedAt.getTime()) {
+    throw new AppError(
+      "Your password was changed - please log in again",
+      401
+    );
   }
 
   req.user = user;

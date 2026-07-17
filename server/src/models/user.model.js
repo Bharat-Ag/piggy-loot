@@ -31,6 +31,14 @@ const userSchema = new mongoose.Schema(
       minlength: 5,
       select: false,
     },
+    // Set whenever the password changes (see `userSchema.pre("save")` below).
+    // `protect` (auth.middleware.js) rejects any JWT issued before this
+    // timestamp - the actual mechanism behind "logout from other devices",
+    // since JWTs are otherwise stateless and can't be revoked individually.
+    passwordChangedAt: {
+      type: Date,
+      select: false,
+    },
   },
   { timestamps: true }
 );
@@ -43,10 +51,22 @@ const userSchema = new mongoose.Schema(
 // no `next` callback passed in anymore. Just return (or let the async
 // function resolve) instead of calling `next()`.
 userSchema.pre("save", async function hashPassword() {
+  //To avoid unnecessarily re-hashing the password when updating other fields (like name or email)
   if (!this.isModified("password")) return;
 
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
+
+  // Covers every path that changes a password (profile update, forgot-password
+  // reset) in one place, instead of each controller remembering to set this
+  // itself. Skipped on initial creation - a brand new account has no prior
+  // session to invalidate, and "changed" shouldn't describe the first set.
+  
+  
+  // isNew is a Mongoose property
+  if (!this.isNew) {
+    this.passwordChangedAt = new Date();
+  }
 });
 
 /** Compares a plaintext password against this user's stored hash. */
