@@ -5,6 +5,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { NotificationsMenu } from "@/components/header/notifications-menu";
 import { PersonSearch } from "@/components/header/person-search";
 import { ProfileMenu } from "@/components/header/profile-menu";
+import { SessionEventsListener } from "@/components/auth/session-events-listener";
 
 export default async function ViewLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -12,6 +13,7 @@ export default async function ViewLayout({ children }: { children: React.ReactNo
 
   return (
     <div className="flex min-h-svh">
+      <SessionEventsListener />
       <Sidebar />
       <div className="flex flex-1 flex-col bg-muted/20">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-background px-6 py-4">

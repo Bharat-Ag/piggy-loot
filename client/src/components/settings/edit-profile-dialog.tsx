@@ -51,7 +51,7 @@ export function EditProfileDialog({
   const onSubmit = async (values: EditProfileValues) => {
     setIsSubmitting(true);
     try {
-      const updated = await updateCurrentUser(values);
+      const { user: updated } = await updateCurrentUser(values);
       toast.success("Profile updated");
       onUpdated(updated);
       setOpen(false);

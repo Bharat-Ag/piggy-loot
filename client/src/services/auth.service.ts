@@ -32,3 +32,8 @@ export async function resetPassword(input: ResetPasswordInput): Promise<AuthResp
   const { data } = await api.post<AuthResponse>("/auth/reset-password", input);
   return data;
 }
+
+/** Pushes a real-time sign-out to this account's other open tabs/devices - see `SessionEventsListener`. */
+export async function logoutOtherDevices(): Promise<void> {
+  await api.post("/auth/logout-other-devices");
+}

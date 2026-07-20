@@ -26,9 +26,17 @@ export interface UpdateCurrentUserInput {
   currentPassword?: string;
 }
 
-export async function updateCurrentUser(input: UpdateCurrentUserInput): Promise<CurrentUser> {
-  const { data } = await api.put<{ user: CurrentUser }>("/users/me", input);
-  return data.user;
+export interface UpdateCurrentUserResult {
+  user: CurrentUser;
+  /** Only present when `password` was part of the update - see `ChangePasswordDialog`. */
+  token?: string;
+}
+
+export async function updateCurrentUser(
+  input: UpdateCurrentUserInput
+): Promise<UpdateCurrentUserResult> {
+  const { data } = await api.put<UpdateCurrentUserResult>("/users/me", input);
+  return data;
 }
 
 export async function searchPersonByPhone(phone: string): Promise<PersonSearchResult> {
